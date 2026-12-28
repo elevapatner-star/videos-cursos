@@ -77,6 +77,21 @@ def barras(d, e, p, c):
         d.text((x + ancho / 2, 1290), nombre, font=F(36), fill="white", anchor="mm")
 
 def cta(d, e, p, c):
+    if c.get("limpio"):
+        y = texto(d, 330, e["texto"], 76, ancho=20)
+        d.text((540, y + 50), e["precio"], font=F(46), fill=VERDE, anchor="mm")
+        d.text((110, 700), "Comentarios", font=F(34), fill=GRIS)
+        for i, (quien, dice) in enumerate([("Andrés", "¿Sirve si empiezo de cero?"), ("Tú", c["palabra"])]):
+            if i == 1 and p < 0.3: break
+            y = 770 + i * 190
+            caja(d, (90, y, 990, y + 160), "#121418", CIAN if i else None)
+            d.text((130, y + 28), quien, font=F(30), fill=GRIS)
+            escrito = dice[:int((p - 0.3) * 18)] if i else dice
+            d.text((130, y + 80), escrito, font=F(48 if i else 38), fill="white")
+        if p > 0.6:
+            caja(d, (130, 1200, 950, 1340), c["acento"])
+            d.text((540, 1270), f"Comenta {c['palabra']}", font=F(58), fill="white", anchor="mm")
+        return
     y = texto(d, 500, e["texto"], 72, ancho=20)
     caja(d, (130, y + 80, 950, y + 310), c["acento"])
     texto(d, y + 110, "Comenta", 48)
@@ -96,8 +111,53 @@ def centrado(d, y, lineas, p, tam=72):
             y += int(tam * 1.3)
     return y
 
+def marco(d):
+    d.rounded_rectangle((45, 440, 1035, 1400), 70, outline="#3a3f4a", width=8)
+    d.rounded_rectangle((440, 462, 640, 500), 19, fill="#3a3f4a")
+
+def fila(d, y, nombre, detalle, color="white", fondo="#121418"):
+    caja(d, (100, y, 980, y + 130), fondo)
+    d.text((140, y + 22), nombre, font=F(40), fill=color)
+    d.text((140, y + 80), detalle, font=F(28), fill=GRIS)
+
+def app(d, e, p, c):
+    """Lo que pasa en la app del router: toca, clave o protegido."""
+    centrado(d, 210, [(e["titulo"][0], "#ffffff"), (e["titulo"][1], CIAN)], 1, 70)
+    marco(d)
+    if e["paso"] == "toca":
+        for i, n in enumerate(["Celular de mamá", "Portátil", "Televisor"]):
+            fila(d, 540 + i * 150, n, "de la casa")
+        tocado = p > 0.5
+        fila(d, 990, "Desconocido", "¿es de tu casa?", ROJO, "#4a171c" if tocado else "#2a1012")
+        k = min(1, p * 2)  # el dedo sube hasta la fila
+        x, y = 860 - 160 * k, 1340 - 285 * k
+        d.ellipse((x - 38, y - 38, x + 38, y + 38), fill="#d9dde4")
+        if tocado:
+            r = 45 + (p - 0.5) * 220
+            if r < 130: d.ellipse((x - r, y - r, x + r, y + r), outline=CIAN, width=6)
+    elif e["paso"] == "clave":
+        d.text((110, 570), "Nueva clave del wifi", font=F(40), fill="white")
+        caja(d, (100, 650, 980, 780), borde=CIAN)
+        d.text((140, 715), "•" * int(min(1, p * 2) * 16), font=F(60), fill="white", anchor="lm")
+        apagado = p > 0.65
+        caja(d, (100, 860, 980, 1010))
+        d.text((140, 935), "WPS", font=F(46), fill="white", anchor="lm")
+        d.rounded_rectangle((780, 895, 930, 975), 40, fill="#3a3f4a" if apagado else VERDE)
+        x = 785 if apagado else 855
+        d.ellipse((x, 900, x + 70, 970), fill="white")
+        caja(d, (250, 1130, 830, 1250), "#1677ff" if p < 0.85 else VERDE)
+        d.text((540, 1190), "Guardar" if p < 0.85 else "Guardado ✓", font=F(46), fill="white", anchor="mm")
+    else:
+        d.ellipse((400, 560, 680, 840), fill=VERDE)
+        d.text((540, 700), "✓", font=F(190), fill="black", anchor="mm")
+        d.text((540, 920), "Red protegida", font=F(68), fill=VERDE, anchor="mm")
+        for i, n in enumerate(["Celular de mamá", "Portátil", "Televisor"]):
+            if p > 0.2 + i * 0.15:
+                d.text((540, 1040 + i * 90), f"{n}  ✓", font=F(40), fill="white", anchor="mm")
+
 def wifi(d, e, p, c):
-    centrado(d, 230, [(e["titulo"][0], "#ffffff"), (e["titulo"][1], CIAN)], 1, 78)
+    centrado(d, 230, [(e["titulo"][0], "#ffffff"), (e["titulo"][1], CIAN)], 1, 62)
+    marco(d)
     caja(d, (80, 540, 1000, 1330), "#121418")
     d.text((130, 590), e["red"], font=F(50), fill="white")
     d.text((130, 660), "Red protegida · WPA2", font=F(32), fill=VERDE)
@@ -133,7 +193,7 @@ def pasos(d, e, p, c):
         d.text((215, y), t, font=F(44), fill="white")
         d.text((215, y + 66), detalle, font=F(30), fill=GRIS)
 
-ESCENAS = dict(wifi=wifi, frase=frase, pasos=pasos, titulo=titulo, lista=lista, terminal=terminal, red=red, tabla=tabla, barras=barras, cta=cta)
+ESCENAS = dict(app=app, wifi=wifi, frase=frase, pasos=pasos, titulo=titulo, lista=lista, terminal=terminal, red=red, tabla=tabla, barras=barras, cta=cta)
 
 def fotograma(e, p, t, c, sub):
     img = Image.new("RGB", (W, H), c["fondo"])
@@ -147,7 +207,7 @@ def fotograma(e, p, t, c, sub):
             img = Image.blend(Image.new("RGB", (W, H), "black"), movida, k)
             d = ImageDraw.Draw(img)
         d.rectangle((0, 0, int(W * t / c["total"]), 10), fill=CIAN)
-        if e["tipo"] in ("wifi", "pasos"):
+        if e["tipo"] in ("wifi", "app"):
             palabras = sub.split()
             x = 540 - d.textlength(sub, font=F(44)) / 2
             activa = min(len(palabras) - 1, int(c["avance"] * len(palabras)))
@@ -190,6 +250,8 @@ def efecto(e, dur):
         return "pshim", dur * 0.45
     if e["tipo"] == "cta":
         return "tin", 0
+    if e["tipo"] == "app":
+        return {"toca": ("pop", dur * 0.5), "clave": ("pop", dur * 0.65), "protegido": ("tin", 0)}[e["paso"]]
     if e["tipo"] in ("frase", "pasos"):
         return "pop", 0
     items = e.get("lineas") or e.get("puertos") or []
