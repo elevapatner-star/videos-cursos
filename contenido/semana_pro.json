@@ -1,0 +1,149 @@
+{
+ "videos": [
+  {
+   "fecha": "2026-12-28",
+   "curso": "wifi",
+   "escenas": [
+    {
+     "tipo": "wifi",
+     "titulo": [
+      "¿Internet lento?",
+      "Mira quién está conectado"
+     ],
+     "red": "MiCasa_5G",
+     "equipos": [
+      [
+       "Celular de mamá",
+       "192.168.1.23"
+      ],
+      [
+       "Portátil",
+       "192.168.1.31"
+      ],
+      [
+       "Televisor",
+       "192.168.1.40"
+      ]
+     ],
+     "alerta": "conectado desde las 3:12 a. m.",
+     "voz": "¿Tu internet está lento? Puede que alguien más esté usando tu wifi."
+    },
+    {
+     "tipo": "frase",
+     "lineas": [
+      [
+       "Abre la app",
+       "#ffffff"
+      ],
+      [
+       "de tu router",
+       "#67d8ef"
+      ],
+      [
+       "y mira los dispositivos",
+       "#ffffff"
+      ]
+     ],
+     "voz": "Abre la aplicación de tu router y mira los dispositivos conectados."
+    },
+    {
+     "tipo": "frase",
+     "lineas": [
+      [
+       "¿Nombre raro?",
+       "#ffffff"
+      ],
+      [
+       "Compara primero con tus equipos",
+       "#67d8ef"
+      ]
+     ],
+     "voz": "Si ves un nombre raro, compáralo primero con tus equipos."
+    },
+    {
+     "tipo": "pasos",
+     "titulo": "Si no es tuyo:",
+     "items": [
+      [
+       "Cambia la clave del wifi",
+       "usa una larga y única"
+      ],
+      [
+       "Apaga el WPS",
+       "en los ajustes del router"
+      ]
+     ],
+     "voz": "Si no es tuyo, cambia la clave del wifi y apaga el W P S."
+    },
+    {
+     "tipo": "cta",
+     "texto": "Aprende a proteger tu red",
+     "voz": "Aprende más en mi curso de hacking ético. Comenta quiero y te paso la información."
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-29",
+   "curso": "excel",
+   "escenas": [
+    {
+     "tipo": "titulo",
+     "texto": "¿Todavía sumas a mano en Excel?",
+     "voz": "¿Todavía sumas a mano en Excel?"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Una fórmula y listo",
+     "filas": [
+      [
+       "Mes",
+       "Ventas"
+      ],
+      [
+       "Enero",
+       120
+      ],
+      [
+       "Febrero",
+       180
+      ],
+      [
+       "Marzo",
+       250
+      ],
+      [
+       "Total",
+       550
+      ]
+     ],
+     "formula": "=SUMA(B2:B4)",
+     "voz": "Con la función suma obtienes el total en segundos."
+    },
+    {
+     "tipo": "barras",
+     "titulo": "Y lo ves en un gráfico",
+     "datos": [
+      [
+       "Ene",
+       120
+      ],
+      [
+       "Feb",
+       180
+      ],
+      [
+       "Mar",
+       250
+      ]
+     ],
+     "voz": "También puedes convertir esos datos en un gráfico claro."
+    },
+    {
+     "tipo": "cta",
+     "texto": "12 clases de máximo 5 minutos y proyecto final",
+     "voz": "Son doce clases cortas y un proyecto final. Comenta Excel y te paso el link."
+    }
+   ]
+  }
+ ]
+}
