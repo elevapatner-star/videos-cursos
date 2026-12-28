@@ -1,0 +1,14 @@
+name: probar-voces
+on: workflow_dispatch
+jobs:
+  voces:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install edge-tts
+      - run: |
+          mkdir voces
+          for v in es-MX-JorgeNeural es-MX-DaliaNeural es-US-AlonsoNeural es-CO-SalomeNeural es-AR-TomasNeural es-CO-GonzaloNeural; do
+            edge-tts --voice $v --rate=+8% --text "¿Tu internet está lento? Puede que alguien más esté usando tu wifi." --write-media voces/$v.mp3
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: voces, path: voces/}
