@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Vídeos verticales a partir de JSON. No toca hacer_video.py ni semana.json."""
+import argparse, asyncio, json, os, subprocess, tempfile, textwrap
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS = 1080, 1920, 24
+FUENTES = "/usr/share/fonts/truetype/dejavu/"
+VERDE, ROJO, AMARILLO = "#3ddc84", "#ff5c5c", "#ffd23f"
+ESTADOS = {"open": VERDE, "closed": ROJO, "filtered": AMARILLO}
+
+def F(tam, mono=False):
+    return ImageFont.truetype(FUENTES + ("DejaVuSansMono.ttf" if mono else "DejaVuSans-Bold.ttf"), tam)
+
+def texto(d, y, t, tam, color="white", ancho=24):
+    for linea in textwrap.wrap(t, ancho):
+        d.text((W / 2, y), linea, font=F(tam), fill=color, anchor="ma")
+        y += int(tam * 1.3)
+    return y
+
+def caja(d, xy, fondo="#111a2b", borde=None):
+    d.rounded_rectangle(xy, 24, fill=fondo, outline=borde, width=4)
+
+# Cada escena recibe p (avance de 0 a 1) y revela elementos poco a poco
+def visibles(items, p):
+    return items[:max(1, min(len(items), int(p * 1.4 * len(items)) + 1))]
+
+def titulo(d, e, p, c):
+    texto(d, 620, e["texto"], 92, ancho=17)
+
+def lista(d, e, p, c):
+    texto(d, 300, e["titulo"], 68)
+    for i, item in enumerate(visibles(e["items"], p)):
+        y = 560 + i * 170
+        caja(d, (70, y, 1010, y + 140), borde=c["acento"])
+        d.text((110, y + 70), f"{i+1}. {item}", font=F(40), fill="white", anchor="lm")
+
+def terminal(d, e, p, c):
+    caja(d, (50, 450, 1030, 1300), "#05080d", "#2b3a55")
+    for i, col in enumerate([ROJO, AMARILLO, VERDE]):
+        d.ellipse((90 + i*50, 485, 120 + i*50, 515), fill=col)
+    for i, linea in enumerate(visibles(e["lineas"], p)):
+        col = next((v for k, v in ESTADOS.items() if f" {k}" in linea), "#d6e2f0")
+        d.text((85, 580 + i * 62), linea, font=F(34, True), fill=col)
+
+def red(d, e, p, c):
+    texto(d, 300, e["titulo"], 64)
+    d.ellipse((410, 560, 670, 820), outline=c["acento"], width=8)
+    d.text((540, 690), "TU PC", font=F(44), fill="white", anchor="mm")
+    for i, (puerto, estado) in enumerate(visibles(e["puertos"], p)):
+        x, y = 70 + (i % 2) * 490, 1000 + (i // 2) * 180
+        d.line((540, 820, x + 225, y), fill=ESTADOS[estado], width=5)
+        caja(d, (x, y, x + 450, y + 130), borde=ESTADOS[estado])
+        d.text((x + 225, y + 65), f"{puerto}  {estado}", font=F(36), fill=ESTADOS[estado], anchor="mm")
+
+def tabla(d, e, p, c):
+    texto(d, 300, e["titulo"], 64)
+    filas = visibles(e["filas"], p)
+    ancho = 940 // len(e["filas"][0])
+    for f, fila in enumerate(filas):
+        for k, val in enumerate(fila):
+            x, y = 70 + k * ancho, 560 + f * 110
+            d.rectangle((x, y, x + ancho, y + 110), fill=c["acento"] if f == 0 else "#ffffff", outline="#9aa8b5", width=2)
+            d.text((x + ancho / 2, y + 55), str(val), font=F(38), fill="white" if f == 0 else "#111111", anchor="mm")
+    if e.get("formula") and p > 0.7:
+        caja(d, (70, 1220, 1010, 1330), borde=AMARILLO)
+        d.text((540, 1275), e["formula"], font=F(48, True), fill=AMARILLO, anchor="mm")
+
+def barras(d, e, p, c):
+    texto(d, 300, e["titulo"], 64)
+    tope = max(v for _, v in e["datos"])
+    ancho = 900 // len(e["datos"])
+    for i, (nombre, v) in enumerate(e["datos"]):
+        x, alto = 90 + i * ancho, 650 * v / tope * min(1, p * 2)
+        d.rectangle((x + 15, 1250 - alto, x + ancho - 15, 1250), fill=c["acento"])
+        d.text((x + ancho / 2, 1290), nombre, font=F(36), fill="white", anchor="mm")
+
+def cta(d, e, p, c):
+    y = texto(d, 500, e["texto"], 72, ancho=20)
+    caja(d, (130, y + 80, 950, y + 310), c["acento"])
+    texto(d, y + 110, "Comenta", 48)
+    texto(d, y + 185, c["palabra"], 80)
+
+CIAN, GRIS = "#67d8ef", "#8b8f98"
+
+def mezcla(color, a):
+    """Aparición suave sobre fondo negro."""
+    a = max(0, min(1, a))
+    return tuple(int(int(color.lstrip("#")[i:i+2], 16) * a) for i in (0, 2, 4))
+
+def centrado(d, y, lineas, p, tam=72):
+    for i, (t, color) in enumerate(lineas):
+        for l in textwrap.wrap(t, 24):
+            d.text((540, y), l, font=F(tam), fill=mezcla(color, (p - i * 0.2) * 6), anchor="ma")
+            y += int(tam * 1.3)
+    return y
+
+def wifi(d, e, p, c):
+    centrado(d, 250, [(e["titulo"][0], "#ffffff"), (e["titulo"][1], CIAN)], 1)
+    caja(d, (100, 560, 980, 1310), "#121418")
+    d.text((140, 610), e["red"], font=F(46), fill="white")
+    d.text((140, 675), "Red protegida · WPA2", font=F(30), fill=VERDE)
+    for i, (nombre, ip) in enumerate(e["equipos"]):
+        y = 770 + i * 125
+        d.text((140, y), nombre, font=F(40), fill="white")
+        d.text((140, y + 52), ip, font=F(28), fill=GRIS)
+    if p >= 0.45:
+        caja(d, (120, 1140, 960, 1285), "#2a1012", ROJO)
+        d.text((150, 1165), "Desconocido", font=F(44), fill=ROJO)
+        d.text((150, 1225), e["alerta"], font=F(28), fill=ROJO)
+
+def frase(d, e, p, c):
+    centrado(d, 750, e["lineas"], p)
+
+def pasos(d, e, p, c):
+    d.text((100, 520), e["titulo"], font=F(66), fill="white")
+    for i, (t, detalle) in enumerate(e["items"]):
+        if p < i * 0.4: continue
+        y = 700 + i * 230
+        d.ellipse((100, y, 180, y + 80), fill=CIAN)
+        d.text((140, y + 40), str(i + 1), font=F(44), fill="black", anchor="mm")
+        d.text((215, y), t, font=F(44), fill="white")
+        d.text((215, y + 66), detalle, font=F(30), fill=GRIS)
+
+ESCENAS = dict(wifi=wifi, frase=frase, pasos=pasos, titulo=titulo, lista=lista, terminal=terminal, red=red, tabla=tabla, barras=barras, cta=cta)
+
+def fotograma(e, p, t, c, sub):
+    img = Image.new("RGB", (W, H), c["fondo"])
+    d = ImageDraw.Draw(img)
+    if c.get("limpio"):
+        ESCENAS[e["tipo"]](d, e, p, c)
+        d.text((540, 1650), c["marca"], font=F(30), fill="#5b5f68", anchor="mm")
+        return img
+    for x in range(0, W, 90): d.line((x, 0, x, H), fill=c["rejilla"])
+    for y in range(int(t * 30) % 90, H, 90): d.line((0, y, W, y), fill=c["rejilla"])
+    d.rectangle((0, 0, int(W * t / c["total"]), 12), fill=c["acento"])
+    d.text((W / 2, 170), c["marca"], font=F(34), fill=c["acento"], anchor="mm")
+    ESCENAS[e["tipo"]](d, e, p, c)
+    y = 1430
+    for linea in textwrap.wrap(sub, 26):
+        d.text((W / 2, y), linea, font=F(50), fill=AMARILLO, anchor="ma", stroke_width=5, stroke_fill="black")
+        y += 68
+    return img
+
+def ff(*args):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
+
+async def voz(txt, nombre, ruta):
+    import edge_tts
+    await edge_tts.Communicate(txt, nombre).save(ruta)
+
+def duracion(ruta):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+                 "format=duration", "-of", "csv=p=0", ruta]))
+
+SONIDOS = {
+    "pshim": "aevalsrc='0.45*sin(2*PI*(1200*t-900*t*t))*exp(-6*t)+0.2*(random(0)-0.5)*exp(-18*t)':d=0.6:s=48000",
+    "tin": "aevalsrc='0.3*sin(2*PI*1568*t)*exp(-7*t)':d=0.5:s=48000",
+}
+
+def efecto(e, dur):
+    """pshim cuando aparece algo rojo, tin en el cierre."""
+    if e["tipo"] == "wifi":
+        return "pshim", dur * 0.45
+    if e["tipo"] == "cta":
+        return "tin", 0
+    items = e.get("lineas") or e.get("puertos") or []
+    for i, item in enumerate(items):
+        if " closed" in str(item) or "'closed'" in str(item):
+            return "pshim", dur * i / (1.4 * len(items))
+    return None, 0
+
+def render(video, curso, sin_voz):
+    with tempfile.TemporaryDirectory() as tmp:
+        audios, durs = [], []
+        for i, e in enumerate(video["escenas"]):
+            a = f"{tmp}/{i}.wav"
+            if sin_voz:
+                dur = max(2.5, len(e["voz"].split()) / 2.6)
+                ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(dur), a)
+            else:
+                mp3 = f"{tmp}/{i}.mp3"
+                asyncio.run(voz(e["voz"], curso["voz"], mp3))
+                dur = duracion(mp3) + 0.25
+                ff("-i", mp3, "-af", "apad", "-t", str(dur), "-ar", "48000", "-ac", "1", a)
+            frames = round(dur * FPS)
+            ff("-i", a, "-af", "apad", "-t", str(frames / FPS), f"{tmp}/{i}_ok.wav")
+            final = f"{tmp}/{i}_ok.wav"
+            nombre, t = efecto(e, frames / FPS)
+            if nombre:
+                final = f"{tmp}/{i}_fx.wav"
+                ff("-i", f"{tmp}/{i}_ok.wav", "-f", "lavfi", "-i", SONIDOS[nombre], "-filter_complex",
+                   f"[1]adelay={int(t * 1000)}:all=1[s];[0][s]amix=inputs=2:duration=first:normalize=0", final)
+            audios.append(final); durs.append(frames)
+        with open(f"{tmp}/lista.txt", "w") as f:
+            f.writelines(f"file '{a}'\n" for a in audios)
+        ff("-f", "concat", "-safe", "0", "-i", f"{tmp}/lista.txt", f"{tmp}/voz.wav")
+
+        curso = {**curso, "total": sum(durs) / FPS}
+        os.makedirs("salida", exist_ok=True)
+        salida = f"salida/{video['fecha']}_{video['curso']}.mp4"
+        proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
+            "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{tmp}/voz.wav",
+            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac",
+            "-shortest", salida], stdin=subprocess.PIPE)
+        n = 0
+        for e, frames in zip(video["escenas"], durs):
+            palabras = e["voz"].split()
+            trozos = [" ".join(palabras[j:j+5]) for j in range(0, len(palabras), 5)]
+            for k in range(frames):
+                p = k / frames
+                img = fotograma(e, p, n / FPS, curso, trozos[int(p * len(trozos))])
+                proc.stdin.write(img.tobytes()); n += 1
+        proc.stdin.close()
+        if proc.wait(): raise SystemExit("FFmpeg falló")
+        print(f"Listo: {salida} ({n / FPS:.1f} s)")
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fecha", default=datetime.now(ZoneInfo("America/Bogota")).date().isoformat())
+    ap.add_argument("--todos", action="store_true")
+    ap.add_argument("--sin-voz", action="store_true")
+    a = ap.parse_args()
+    cursos = json.load(open("cursos.json", encoding="utf-8"))
+    videos = json.load(open("contenido/semana_pro.json", encoding="utf-8"))["videos"]
+    elegidos = [v for v in videos if a.todos or v["fecha"] == a.fecha]
+    if not elegidos: raise SystemExit(f"No hay vídeo para {a.fecha}")
+    for v in elegidos: render(v, cursos[v["curso"]], a.sin_voz)
