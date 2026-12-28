@@ -29,55 +29,36 @@
      "voz": "¿Tu internet está lento? Puede que alguien más esté usando tu wifi."
     },
     {
-     "tipo": "frase",
-     "lineas": [
-      [
-       "Abre la app",
-       "#ffffff"
-      ],
-      [
-       "de tu router",
-       "#67d8ef"
-      ],
-      [
-       "y mira los dispositivos",
-       "#ffffff"
-      ]
+     "tipo": "app",
+     "paso": "toca",
+     "titulo": [
+      "¿Uno raro?",
+      "Revísalo"
      ],
-     "voz": "Abre la aplicación de tu router y mira los dispositivos conectados."
+     "voz": "Abre la app de tu router. Si ves uno raro, revisa si es de tu casa."
     },
     {
-     "tipo": "frase",
-     "lineas": [
-      [
-       "¿Nombre raro?",
-       "#ffffff"
-      ],
-      [
-       "Compara primero con tus equipos",
-       "#67d8ef"
-      ]
-     ],
-     "voz": "Si ves un nombre raro, compáralo primero con tus equipos."
-    },
-    {
-     "tipo": "pasos",
-     "titulo": "Si no es tuyo:",
-     "items": [
-      [
-       "Cambia la clave del wifi",
-       "usa una larga y única"
-      ],
-      [
-       "Apaga el WPS",
-       "en los ajustes del router"
-      ]
+     "tipo": "app",
+     "paso": "clave",
+     "titulo": [
+      "Si no es tuyo",
+      "cierra la puerta"
      ],
      "voz": "Si no es tuyo, cambia la clave del wifi y apaga el W P S."
     },
     {
+     "tipo": "app",
+     "paso": "protegido",
+     "titulo": [
+      "Intruso",
+      "por fuera"
+     ],
+     "voz": "Listo. Ahora reconecta tus equipos con la clave nueva."
+    },
+    {
      "tipo": "cta",
      "texto": "Aprende a proteger tu red",
+     "precio": "Curso completo: $10.000 COP",
      "voz": "Aprende más en mi curso de hacking ético. Comenta quiero y te paso la información."
     }
    ]
