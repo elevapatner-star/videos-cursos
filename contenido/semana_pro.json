@@ -58,13 +58,13 @@
     {
      "tipo": "cta",
      "texto": "Aprende a proteger tu red",
-     "precio": "Curso completo: $10.000 COP",
-     "voz": "Aprende más en mi curso de hacking ético. Comenta quiero y te paso la información."
+     "precio": "Curso completo: US$17",
+     "voz": "El curso completo cuesta diecisiete dólares. Comenta quiero y te paso el link."
     }
    ]
   },
   {
-   "fecha": "2026-12-29",
+   "fecha": "2026-12-30",
    "curso": "excel",
    "escenas": [
     {
@@ -123,6 +123,195 @@
      "tipo": "cta",
      "texto": "12 clases de máximo 5 minutos y proyecto final",
      "voz": "Son doce clases cortas y un proyecto final. Comenta Excel y te paso el link."
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-29",
+   "curso": "lab",
+   "escenas": [
+    {
+     "tipo": "lab",
+     "titulo": "¿ENTRARON A TU RED?",
+     "sub": "así se detecta",
+     "cmd": "./monitor --iniciar",
+     "salida": [
+      [
+       "monitor activo",
+       "v"
+      ]
+     ],
+     "nodos": 1,
+     "alertas": [
+      [
+       "11:02",
+       "Monitorización iniciada",
+       "g"
+      ]
+     ],
+     "voz": "¿Sabrías si alguien entra a tu red?"
+    },
+    {
+     "tipo": "lab",
+     "titulo": "1 · HUELLA DIGITAL",
+     "sub": "qué se ve desde fuera",
+     "cmd": "dig admin.lab.test",
+     "salida": [
+      [
+       "admin.lab.test  A  192.168.1.30",
+       "a"
+      ]
+     ],
+     "nodos": 3,
+     "alertas": [
+      [
+       "11:02",
+       "Monitorización iniciada",
+       "g"
+      ],
+      [
+       "11:03",
+       "Subdominio admin visible",
+       "a"
+      ]
+     ],
+     "voz": "Primero, revisas qué se ve de tu sitio."
+    },
+    {
+     "tipo": "lab",
+     "titulo": "2 · MAPA DE RED",
+     "sub": "puertos abiertos",
+     "cmd": "nmap -sV 192.168.1.0/24",
+     "salida": [
+      [
+       "80/tcp  open  http",
+       "v"
+      ],
+      [
+       "443/tcp open  https",
+       "v"
+      ],
+      [
+       "21/tcp  open  ftp",
+       "r"
+      ]
+     ],
+     "nodos": 5,
+     "alertas": [
+      [
+       "11:02",
+       "Monitorización iniciada",
+       "g"
+      ],
+      [
+       "11:03",
+       "Subdominio admin visible",
+       "a"
+      ],
+      [
+       "11:03",
+       "FTP viejo expuesto",
+       "r"
+      ]
+     ],
+     "voz": "Luego, con Nmap, encuentras los puertos abiertos."
+    },
+    {
+     "tipo": "lab",
+     "titulo": "3 · LA TRAMPA",
+     "sub": "archivo señuelo",
+     "cmd": "tail -f honeypot.log",
+     "salida": [
+      [
+       "señuelo activo: claves.txt",
+       "m"
+      ],
+      [
+       "esperando conexiones...",
+       "g"
+      ],
+      [
+       "OPEN claves.txt 192.168.1.77",
+       "r"
+      ]
+     ],
+     "nodos": 6,
+     "alertas": [
+      [
+       "11:02",
+       "Monitorización iniciada",
+       "g"
+      ],
+      [
+       "11:03",
+       "Subdominio admin visible",
+       "a"
+      ],
+      [
+       "11:03",
+       "FTP viejo expuesto",
+       "r"
+      ],
+      [
+       "11:04",
+       "Intruso en el señuelo",
+       "r"
+      ]
+     ],
+     "voz": "Después pones un archivo trampa. Si alguien lo abre, salta la alerta.",
+     "intruso": true
+    },
+    {
+     "tipo": "lab",
+     "titulo": "4 · BLINDAJE",
+     "sub": "se cierran las puertas",
+     "cmd": "./cerrar-ftp --verificar",
+     "salida": [
+      [
+       "[OK] FTP cerrado",
+       "v"
+      ],
+      [
+       "[OK] red protegida",
+       "v"
+      ]
+     ],
+     "nodos": 6,
+     "alertas": [
+      [
+       "11:02",
+       "Monitorización iniciada",
+       "g"
+      ],
+      [
+       "11:03",
+       "Subdominio admin visible",
+       "a"
+      ],
+      [
+       "11:03",
+       "FTP viejo expuesto",
+       "r"
+      ],
+      [
+       "11:04",
+       "Intruso en el señuelo",
+       "r"
+      ],
+      [
+       "11:05",
+       "Red blindada",
+       "v"
+      ]
+     ],
+     "voz": "Y cierras lo que sobra. Siempre en tu propio laboratorio.",
+     "fin": true
+    },
+    {
+     "tipo": "cta",
+     "texto": "Aprende a hacerlo paso a paso",
+     "precio": "Curso completo: US$17",
+     "voz": "El curso cuesta diecisiete dólares. Comenta quiero y te paso el link."
     }
    ]
   }
