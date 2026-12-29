@@ -1,0 +1,36 @@
+{
+ "hacking": {
+  "marca": "CURSO DE HACKING ÉTICO",
+  "fondo": "#07111f",
+  "rejilla": "#10223a",
+  "acento": "#1677ff",
+  "palabra": "CURSO",
+  "voz": "es-US-AlonsoNeural"
+ },
+ "excel": {
+  "marca": "CURSO EXCEL BÁSICO",
+  "fondo": "#082016",
+  "rejilla": "#103526",
+  "acento": "#1f8f55",
+  "palabra": "EXCEL",
+  "voz": "es-US-AlonsoNeural"
+ },
+ "wifi": {
+  "marca": "CURSO DE HACKING ÉTICO",
+  "limpio": true,
+  "fondo": "#000000",
+  "rejilla": "#000000",
+  "acento": "#1677ff",
+  "palabra": "QUIERO",
+  "voz": "es-US-AlonsoNeural"
+ },
+ "lab": {
+  "marca": "CURSO DE HACKING ÉTICO",
+  "limpio": true,
+  "fondo": "#05080d",
+  "rejilla": "#000000",
+  "acento": "#1677ff",
+  "palabra": "QUIERO",
+  "voz": "es-US-AlonsoNeural"
+ }
+}
