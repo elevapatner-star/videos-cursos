@@ -199,6 +199,33 @@ def lab(d, e, p, c):
         d.text((540, 365), "INTRUSO DETECTADO", font=F(66), fill="white", anchor="mm")
         d.text((540, 445), "192.168.1.77 abrió claves.txt", font=F(34), fill="#ffb4b4", anchor="mm")
 
+def panel(d, e, p, c):
+    """Título, terminal o rejilla de puertos, y consejo. Estilo azul."""
+    borde = ROJO if e.get("alerta") else COL["c"]
+    d.text((540, 130), e["paso"], font=F(34), fill=COL["c"], anchor="mm")
+    caja(d, (30, 185, 1050, 410), "#0d1117", borde)
+    d.text((540, 265), e["titulo"], font=F(66 if len(e["titulo"]) < 20 else 52), fill="white", anchor="mm")
+    d.text((540, 355), e["sub"], font=F(36), fill=AMARILLO, anchor="mm")
+    if e.get("puertos"):
+        for i, (num, nom) in enumerate(e["puertos"]):
+            x, y = 40 + (i % 3) * 340, 470 + (i // 3) * 215
+            on = p * 1.5 * len(e["puertos"]) >= i
+            col = [COL["c"], VERDE, AMARILLO, COL["m"]][i % 4] if on else "#3a4150"
+            caja(d, (x, y, x + 320, y + 190), "#161b22", col)
+            d.text((x + 160, y + 70), num, font=F(62, True), fill=col, anchor="mm")
+            d.text((x + 160, y + 145), nom, font=F(34), fill="white" if on else col, anchor="mm")
+    else:
+        ventana(d, 450, 760, "Terminal")
+        y = 530
+        for i, (linea, col) in enumerate(e["salida"]):
+            if p * 1.5 * len(e["salida"]) >= i:
+                d.text((55, y), linea, font=F(29, True), fill=COL[col])
+            y += 62
+    caja(d, (30, 1365, 1050, 1530), "#161b22", borde)
+    lineas = textwrap.wrap(e["tip"], 44)
+    for i, l in enumerate(lineas):
+        d.text((540, 1447 + (i - (len(lineas) - 1) / 2) * 56), l, font=F(38), fill="white", anchor="mm")
+
 def wifi(d, e, p, c):
     centrado(d, 230, [(e["titulo"][0], "#ffffff"), (e["titulo"][1], CIAN)], 1, 62)
     marco(d)
@@ -237,14 +264,14 @@ def pasos(d, e, p, c):
         d.text((215, y), t, font=F(44), fill="white")
         d.text((215, y + 66), detalle, font=F(30), fill=GRIS)
 
-ESCENAS = dict(lab=lab, app=app, wifi=wifi, frase=frase, pasos=pasos, titulo=titulo, lista=lista, terminal=terminal, red=red, tabla=tabla, barras=barras, cta=cta)
+ESCENAS = dict(panel=panel, lab=lab, app=app, wifi=wifi, frase=frase, pasos=pasos, titulo=titulo, lista=lista, terminal=terminal, red=red, tabla=tabla, barras=barras, cta=cta)
 
 def fotograma(e, p, t, c, sub):
     img = Image.new("RGB", (W, H), c["fondo"])
     d = ImageDraw.Draw(img)
     if c.get("limpio"):
         ESCENAS[e["tipo"]](d, e, p, c)
-        k = 1 if e["tipo"] == "lab" else min(1, c["seg"] / 0.25)  # aparece subiendo
+        k = 1 if e["tipo"] in ("lab", "panel") else min(1, c["seg"] / 0.25)  # aparece subiendo
         if k < 1:
             movida = Image.new("RGB", (W, H), "black")
             movida.paste(img, (0, int(90 * (1 - k) ** 2)))
@@ -258,7 +285,7 @@ def fotograma(e, p, t, c, sub):
             for j, w in enumerate(palabras):
                 d.text((x, 1450), w, font=F(44), fill=CIAN if j == activa else "white")
                 x += d.textlength(w + " ", font=F(44))
-        if e["tipo"] == "lab":
+        if e["tipo"] in ("lab", "panel"):
             d.text((540, 1830), c["marca"], font=F(30), fill="#8b95a5", anchor="mm")
             return img
         d.text((540, 1650), c["marca"], font=F(30), fill="#5b5f68", anchor="mm")
@@ -297,6 +324,8 @@ def efecto(e, dur):
         return "pshim", dur * 0.45
     if e["tipo"] == "cta":
         return "tin", 0
+    if e["tipo"] == "panel":
+        return ("pshim" if e.get("alerta") else "pop"), 0
     if e["tipo"] == "lab":
         if e.get("intruso"): return "pshim", dur * 0.55
         return ("tin" if e.get("fin") else "pop"), 0
@@ -322,7 +351,7 @@ def render(video, curso, sin_voz):
                 mp3 = f"{tmp}/{i}.mp3"
                 asyncio.run(voz(e["voz"], curso["voz"], mp3))
                 corte = "silenceremove=start_periods=1:start_threshold=-45dB"
-                ff("-i", mp3, "-af", f"{corte},areverse,{corte},areverse", "-ar", "48000", "-ac", "1", f"{tmp}/{i}_c.wav")
+                ff("-i", mp3, "-af", f"{corte},areverse,{corte},areverse,silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-45dB", "-ar", "48000", "-ac", "1", f"{tmp}/{i}_c.wav")
                 dur = duracion(f"{tmp}/{i}_c.wav") + 0.15
                 ff("-i", f"{tmp}/{i}_c.wav", "-af", "apad", "-t", str(dur), a)
             frames = round(dur * FPS)
@@ -369,4 +398,8 @@ if __name__ == "__main__":
     videos = json.load(open("contenido/semana_pro.json", encoding="utf-8"))["videos"]
     elegidos = [v for v in videos if a.todos or v["fecha"] == a.fecha]
     if not elegidos: raise SystemExit(f"No hay vídeo para {a.fecha}")
-    for v in elegidos: render(v, cursos[v["curso"]], a.sin_voz)
+    for v in elegidos:
+        render(v, cursos[v["curso"]], a.sin_voz)
+        if v.get("descripcion"):
+            with open(f"salida/{v['fecha']}_{v['curso']}.txt", "w", encoding="utf-8") as f:
+                f.write(v["descripcion"])
