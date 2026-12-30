@@ -1,317 +1,546 @@
 {
  "videos": [
   {
-   "fecha": "2026-12-28",
-   "curso": "wifi",
-   "escenas": [
-    {
-     "tipo": "wifi",
-     "titulo": [
-      "¿Internet lento?",
-      "Mira quién está conectado"
-     ],
-     "red": "MiCasa_5G",
-     "equipos": [
-      [
-       "Celular de mamá",
-       "192.168.1.23"
-      ],
-      [
-       "Portátil",
-       "192.168.1.31"
-      ],
-      [
-       "Televisor",
-       "192.168.1.40"
-      ]
-     ],
-     "alerta": "conectado desde las 3:12 a. m.",
-     "voz": "¿Tu internet está lento? Puede que alguien más esté usando tu wifi."
-    },
-    {
-     "tipo": "app",
-     "paso": "toca",
-     "titulo": [
-      "¿Uno raro?",
-      "Revísalo"
-     ],
-     "voz": "Abre la app de tu router. Si ves uno raro, revisa si es de tu casa."
-    },
-    {
-     "tipo": "app",
-     "paso": "clave",
-     "titulo": [
-      "Si no es tuyo",
-      "cierra la puerta"
-     ],
-     "voz": "Si no es tuyo, cambia la clave del wifi y apaga el W P S."
-    },
-    {
-     "tipo": "app",
-     "paso": "protegido",
-     "titulo": [
-      "Intruso",
-      "por fuera"
-     ],
-     "voz": "Listo. Ahora reconecta tus equipos con la clave nueva."
-    },
-    {
-     "tipo": "cta",
-     "texto": "Aprende a proteger tu red",
-     "precio": "Curso completo: US$17",
-     "voz": "El curso completo cuesta diecisiete dólares. Comenta quiero y te paso el link."
-    }
-   ]
-  },
-  {
    "fecha": "2026-12-30",
-   "curso": "excel",
+   "curso": "lab",
+   "descripcion": "¿Quién entró anoche a tu servidor? Averígualo con estos comandos de Linux. Comenta QUIERO y te paso el link del curso (US$17).\n\n#ciberseguridad #hackingetico #seguridadinformatica #aprendeentiktok #techtok",
    "escenas": [
     {
-     "tipo": "titulo",
-     "texto": "¿Todavía sumas a mano en Excel?",
-     "voz": "¿Todavía sumas a mano en Excel?"
-    },
-    {
-     "tipo": "tabla",
-     "titulo": "Una fórmula y listo",
-     "filas": [
+     "tipo": "panel",
+     "paso": "ALERTA",
+     "titulo": "¿QUIÉN ENTRÓ?",
+     "sub": "anoche, a tu servidor",
+     "tip": "Averígualo en 4 comandos",
+     "voz": "¿Sabes quién se conectó anoche a tu servidor?",
+     "salida": [
       [
-       "Mes",
-       "Ventas"
+       "USER    FROM            LOGIN",
+       "w"
       ],
       [
-       "Enero",
-       120
+       "admin   192.168.1.50    09:58",
+       "w"
       ],
       [
-       "Febrero",
-       180
-      ],
-      [
-       "Marzo",
-       250
-      ],
-      [
-       "Total",
-       550
+       "deploy  198.51.100.23   03:14  ???",
+       "r"
       ]
      ],
-     "formula": "=SUMA(B2:B4)",
-     "voz": "Con la función suma obtienes el total en segundos."
+     "alerta": true
     },
     {
-     "tipo": "barras",
-     "titulo": "Y lo ves en un gráfico",
-     "datos": [
+     "tipo": "panel",
+     "paso": "COMANDO 1 DE 4",
+     "titulo": "w",
+     "sub": "quién está conectado ahora",
+     "tip": "A las 3 a. m. desde una IP extraña: ojo",
+     "voz": "Con w ves quién está conectado ahora.",
+     "salida": [
       [
-       "Ene",
-       120
+       "$ w",
+       "w"
       ],
       [
-       "Feb",
-       180
+       "USER    FROM            LOGIN",
+       "g"
       ],
       [
-       "Mar",
-       250
+       "admin   192.168.1.50    09:58",
+       "w"
+      ],
+      [
+       "deploy  198.51.100.23   03:14",
+       "r"
       ]
-     ],
-     "voz": "También puedes convertir esos datos en un gráfico claro."
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "COMANDO 2 Y 3",
+     "titulo": "last y grep",
+     "sub": "quién entró y cómo",
+     "tip": "Accepted password desde internet es mala señal",
+     "voz": "Con last miras el historial. Con grep, si entró con contraseña.",
+     "salida": [
+      [
+       "$ last -n 4",
+       "w"
+      ],
+      [
+       "$ sudo grep Accepted /var/log/auth.log",
+       "g"
+      ],
+      [
+       "Accepted password for deploy",
+       "r"
+      ],
+      [
+       "  from 198.51.100.23",
+       "r"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "COMANDO 4",
+     "titulo": "pkill -u",
+     "sub": "sácalo y bloquea la cuenta",
+     "tip": "Revisa también sus llaves SSH",
+     "voz": "Con pkill lo sacas, y con usermod bloqueas la clave.",
+     "salida": [
+      [
+       "$ sudo pkill -KILL -u deploy",
+       "w"
+      ],
+      [
+       "$ sudo usermod -L deploy",
+       "w"
+      ],
+      [
+       "[OK] sesión cerrada",
+       "v"
+      ]
+     ]
     },
     {
      "tipo": "cta",
-     "texto": "12 clases de máximo 5 minutos y proyecto final",
-     "voz": "Son doce clases cortas y un proyecto final. Comenta Excel y te paso el link."
+     "texto": "Aprende a defender tu servidor",
+     "precio": "US$17 · pago único · de por vida",
+     "voz": "¿Quieres aprender esto desde cero? El curso completo cuesta diecisiete dólares, un solo pago. Comenta quiero y te paso el link."
     }
    ]
   },
   {
-   "fecha": "2026-12-29",
+   "fecha": "2026-12-31",
    "curso": "lab",
+   "descripcion": "12 puertos que todo principiante en ciberseguridad debe conocer. Guárdalo. Comenta QUIERO y te paso el link del curso (US$17).\n\n#ciberseguridad #hackingetico #seguridadinformatica #aprendeentiktok #techtok",
    "escenas": [
     {
-     "tipo": "lab",
-     "titulo": "¿ENTRARON A TU RED?",
-     "sub": "así se detecta",
-     "cmd": "./monitor --iniciar",
-     "salida": [
+     "tipo": "panel",
+     "paso": "GUÁRDALO",
+     "titulo": "12 PUERTOS",
+     "sub": "que tienes que conocer",
+     "tip": "¿Cuántos te sabes ya?",
+     "voz": "Doce puertos que tienes que conocer en ciberseguridad.",
+     "salida": [],
+     "puertos": [
       [
-       "monitor activo",
-       "v"
-      ]
-     ],
-     "nodos": 1,
-     "alertas": [
+       "21",
+       "FTP"
+      ],
       [
-       "11:02",
-       "Monitorización iniciada",
-       "g"
+       "22",
+       "SSH"
+      ],
+      [
+       "23",
+       "Telnet"
+      ],
+      [
+       "25",
+       "SMTP"
+      ],
+      [
+       "53",
+       "DNS"
+      ],
+      [
+       "80",
+       "HTTP"
+      ],
+      [
+       "443",
+       "HTTPS"
+      ],
+      [
+       "445",
+       "SMB"
+      ],
+      [
+       "3306",
+       "MySQL"
+      ],
+      [
+       "3389",
+       "RDP"
+      ],
+      [
+       "5900",
+       "VNC"
+      ],
+      [
+       "8080",
+       "Web alt."
       ]
-     ],
-     "voz": "¿Sabrías si alguien entra a tu red?"
+     ]
     },
     {
-     "tipo": "lab",
-     "titulo": "1 · HUELLA DIGITAL",
-     "sub": "qué se ve desde fuera",
-     "cmd": "dig admin.lab.test",
+     "tipo": "panel",
+     "paso": "ACCESO",
+     "titulo": "21 · 22 · 23",
+     "sub": "archivos y acceso remoto",
+     "tip": "Telnet viaja sin cifrar: usa SSH",
+     "voz": "Veintiuno, archivos. Veintidós, acceso seguro. Veintitrés, sin cifrar.",
      "salida": [
       [
-       "admin.lab.test  A  192.168.1.30",
-       "a"
-      ]
-     ],
-     "nodos": 3,
-     "alertas": [
+       "21/tcp   ftp",
+       "r"
+      ],
       [
-       "11:02",
-       "Monitorización iniciada",
+       "22/tcp   ssh",
+       "v"
+      ],
+      [
+       "23/tcp   telnet",
+       "r"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "WEB Y CORREO",
+     "titulo": "25 · 53 · 80 · 443",
+     "sub": "correo, nombres y web",
+     "tip": "443 cifra lo que 80 deja a la vista",
+     "voz": "Correo, nombres de dominio y las dos puertas de la web.",
+     "salida": [
+      [
+       "25/tcp   smtp",
+       "w"
+      ],
+      [
+       "53       dns",
+       "w"
+      ],
+      [
+       "80/tcp   http",
+       "a"
+      ],
+      [
+       "443/tcp  https",
+       "v"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "PRUÉBALO",
+     "titulo": "REVÍSALOS",
+     "sub": "en tu propio equipo",
+     "tip": "Solo en equipos tuyos o con permiso",
+     "voz": "Puedes revisarlos en tu propio equipo con Nmap.",
+     "salida": [
+      [
+       "$ nmap -p 21,22,23,80,443 127.0.0.1",
+       "w"
+      ],
+      [
+       "PORT     STATE   SERVICE",
        "g"
       ],
       [
-       "11:03",
-       "Subdominio admin visible",
-       "a"
-      ]
-     ],
-     "voz": "Primero, revisas qué se ve de tu sitio."
-    },
-    {
-     "tipo": "lab",
-     "titulo": "2 · MAPA DE RED",
-     "sub": "puertos abiertos",
-     "cmd": "nmap -sV 192.168.1.0/24",
-     "salida": [
-      [
-       "80/tcp  open  http",
+       "22/tcp   open    ssh",
        "v"
       ],
       [
-       "443/tcp open  https",
+       "23/tcp   closed  telnet",
+       "g"
+      ],
+      [
+       "443/tcp  open    https",
+       "v"
+      ]
+     ]
+    },
+    {
+     "tipo": "cta",
+     "texto": "Aprende redes y puertos desde cero",
+     "precio": "US$17 · pago único · de por vida",
+     "voz": "En mi curso lo practicas paso a paso. El curso completo cuesta diecisiete dólares, un solo pago. Comenta quiero y te paso el link."
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-01",
+   "curso": "lab",
+   "descripcion": "Un solo comando para ver qué IPs intentan entrar a tu servidor. Comenta QUIERO y te paso el link del curso (US$17).\n\n#ciberseguridad #hackingetico #seguridadinformatica #aprendeentiktok #techtok",
+   "escenas": [
+    {
+     "tipo": "panel",
+     "paso": "ALERTA",
+     "titulo": "TE ESTÁN PROBANDO",
+     "sub": "intentos fallidos en tu servidor",
+     "tip": "Un comando te dice quién insiste más",
+     "voz": "Alguien puede estar probando contraseñas en tu servidor.",
+     "salida": [
+      [
+       "Failed password for root",
+       "r"
+      ],
+      [
+       "  from 203.0.113.45",
+       "r"
+      ],
+      [
+       "Failed password for admin",
+       "r"
+      ],
+      [
+       "  from 198.51.100.7",
+       "r"
+      ]
+     ],
+     "alerta": true
+    },
+    {
+     "tipo": "panel",
+     "paso": "EL COMANDO",
+     "titulo": "TOP 5 IPs",
+     "sub": "las que más insisten",
+     "tip": "Cópialo en tu propio servidor",
+     "voz": "Este comando filtra, cuenta y ordena las cinco IPs que más insisten.",
+     "salida": [
+      [
+       "$ grep 'Failed password' /var/log/auth.log |",
+       "w"
+      ],
+      [
+       "  awk '{print $(NF-3)}' | sort |",
+       "w"
+      ],
+      [
+       "  uniq -c | sort -rn | head -5",
+       "w"
+      ],
+      [
+       "  812 203.0.113.45",
+       "r"
+      ],
+      [
+       "  431 198.51.100.7",
+       "a"
+      ],
+      [
+       "  219 192.0.2.88",
+       "a"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "DEFENSA",
+     "titulo": "BLOQUÉALA",
+     "sub": "con el firewall",
+     "tip": "Verifica que no sea tu propia IP",
+     "voz": "Luego la bloqueas en el firewall, revisando que no sea la tuya.",
+     "salida": [
+      [
+       "$ sudo ufw insert 1 deny from 203.0.113.45",
+       "w"
+      ],
+      [
+       "Rule inserted",
+       "v"
+      ]
+     ]
+    },
+    {
+     "tipo": "cta",
+     "texto": "Aprende a detectar y frenar ataques",
+     "precio": "US$17 · pago único · de por vida",
+     "voz": "Esto es solo el comienzo. El curso completo cuesta diecisiete dólares, un solo pago. Comenta quiero y te paso el link."
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-02",
+   "curso": "lab",
+   "descripcion": "Comandos básicos de Nmap para empezar en ciberseguridad, en tu propio laboratorio. Comenta QUIERO y te paso el link del curso (US$17).\n\n#ciberseguridad #hackingetico #seguridadinformatica #aprendeentiktok #techtok",
+   "escenas": [
+    {
+     "tipo": "panel",
+     "paso": "NMAP DESDE CERO",
+     "titulo": "¿QUÉ TIENES ABIERTO?",
+     "sub": "4 opciones de Nmap",
+     "tip": "Practica en tu laboratorio",
+     "voz": "¿Sabes qué puertas tiene abiertas tu red? Nmap te lo muestra.",
+     "salida": [
+      [
+       "$ nmap 192.168.56.101",
+       "w"
+      ],
+      [
+       "22/tcp  open  ssh",
        "v"
       ],
       [
        "21/tcp  open  ftp",
        "r"
-      ]
-     ],
-     "nodos": 5,
-     "alertas": [
-      [
-       "11:02",
-       "Monitorización iniciada",
-       "g"
       ],
       [
-       "11:03",
-       "Subdominio admin visible",
-       "a"
-      ],
-      [
-       "11:03",
-       "FTP viejo expuesto",
-       "r"
+       "80/tcp  open  http",
+       "v"
       ]
-     ],
-     "voz": "Luego, con Nmap, encuentras los puertos abiertos."
+     ]
     },
     {
-     "tipo": "lab",
-     "titulo": "3 · LA TRAMPA",
-     "sub": "archivo señuelo",
-     "cmd": "tail -f honeypot.log",
+     "tipo": "panel",
+     "paso": "OPCIÓN 1 Y 2",
+     "titulo": "-p  y  -sV",
+     "sub": "puertos y versiones",
+     "tip": "Una versión vieja puede ser un riesgo",
+     "voz": "Con p eliges puertos. Con s V ves las versiones.",
      "salida": [
       [
-       "señuelo activo: claves.txt",
-       "m"
+       "$ nmap -p 21,22,80 192.168.56.101",
+       "w"
       ],
       [
-       "esperando conexiones...",
-       "g"
+       "$ nmap -sV 192.168.56.101",
+       "w"
       ],
       [
-       "OPEN claves.txt 192.168.1.77",
+       "21/tcp  open  ftp  vsftpd 2.3.4",
        "r"
       ]
-     ],
-     "nodos": 6,
-     "alertas": [
-      [
-       "11:02",
-       "Monitorización iniciada",
-       "g"
-      ],
-      [
-       "11:03",
-       "Subdominio admin visible",
-       "a"
-      ],
-      [
-       "11:03",
-       "FTP viejo expuesto",
-       "r"
-      ],
-      [
-       "11:04",
-       "Intruso en el señuelo",
-       "r"
-      ]
-     ],
-     "voz": "Después pones un archivo trampa. Si alguien lo abre, salta la alerta.",
-     "intruso": true
+     ]
     },
     {
-     "tipo": "lab",
-     "titulo": "4 · BLINDAJE",
-     "sub": "se cierran las puertas",
-     "cmd": "./cerrar-ftp --verificar",
+     "tipo": "panel",
+     "paso": "OPCIÓN 3",
+     "titulo": "-O",
+     "sub": "sistema operativo",
+     "tip": "Es una estimación, no una certeza",
+     "voz": "Con o mayúscula estimas el sistema operativo.",
      "salida": [
       [
-       "[OK] FTP cerrado",
-       "v"
+       "$ sudo nmap -O 192.168.56.101",
+       "w"
       ],
       [
-       "[OK] red protegida",
+       "Running: Linux 2.6.X",
+       "c"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "OPCIÓN 4",
+     "titulo": "-oA",
+     "sub": "guarda el resultado",
+     "tip": "Un buen reporte es parte del trabajo",
+     "voz": "Y con o A guardas todo para tu reporte.",
+     "salida": [
+      [
+       "$ nmap -oA reporte 192.168.56.101",
+       "w"
+      ],
+      [
+       "reporte.nmap  reporte.xml  reporte.gnmap",
        "v"
       ]
-     ],
-     "nodos": 6,
-     "alertas": [
-      [
-       "11:02",
-       "Monitorización iniciada",
-       "g"
-      ],
-      [
-       "11:03",
-       "Subdominio admin visible",
-       "a"
-      ],
-      [
-       "11:03",
-       "FTP viejo expuesto",
-       "r"
-      ],
-      [
-       "11:04",
-       "Intruso en el señuelo",
-       "r"
-      ],
-      [
-       "11:05",
-       "Red blindada",
-       "v"
-      ]
-     ],
-     "voz": "Y cierras lo que sobra. Siempre en tu propio laboratorio.",
-     "fin": true
+     ]
     },
     {
      "tipo": "cta",
-     "texto": "Aprende a hacerlo paso a paso",
-     "precio": "Curso completo: US$17",
-     "voz": "El curso cuesta diecisiete dólares. Comenta quiero y te paso el link."
+     "texto": "Aprende Nmap con laboratorio propio",
+     "precio": "US$17 · pago único · de por vida",
+     "voz": "En el curso montas tu laboratorio. El curso completo cuesta diecisiete dólares, un solo pago. Comenta quiero y te paso el link."
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-03",
+   "curso": "lab",
+   "descripcion": "Antes de usar Nmap: estas opciones requieren autorización. Comenta QUIERO y te paso el link del curso (US$17).\n\n#ciberseguridad #hackingetico #seguridadinformatica #aprendeentiktok #techtok",
+   "escenas": [
+    {
+     "tipo": "panel",
+     "paso": "CUIDADO",
+     "titulo": "SIN PERMISO, NO",
+     "sub": "esto te puede meter en líos",
+     "tip": "Solo en equipos tuyos o con permiso escrito",
+     "voz": "Ojo: usar esto sin permiso te puede meter en problemas legales.",
+     "salida": [
+      [
+       "$ nmap --script brute",
+       "r"
+      ],
+      [
+       "$ nmap --script intrusive",
+       "r"
+      ],
+      [
+       "$ nmap -A",
+       "a"
+      ]
+     ],
+     "alerta": true
+    },
+    {
+     "tipo": "panel",
+     "paso": "RIESGO ALTO",
+     "titulo": "brute e intrusive",
+     "sub": "prueban y fuerzan",
+     "tip": "Pueden bloquear cuentas o tumbar servicios",
+     "voz": "Brute prueba contraseñas. Intrusive puede tumbar servicios.",
+     "salida": [
+      [
+       "--script brute      riesgo ALTO",
+       "r"
+      ],
+      [
+       "--script intrusive  riesgo ALTO",
+       "r"
+      ]
+     ],
+     "alerta": true
+    },
+    {
+     "tipo": "panel",
+     "paso": "RIESGO MEDIO",
+     "titulo": "-A",
+     "sub": "escaneo agresivo",
+     "tip": "Genera mucho tráfico y queda registrado",
+     "voz": "Y la opción A hace mucho ruido y queda registrada.",
+     "salida": [
+      [
+       "$ nmap -A <objetivo-autorizado>",
+       "a"
+      ],
+      [
+       "versiones + sistema + scripts + ruta",
+       "g"
+      ]
+     ]
+    },
+    {
+     "tipo": "panel",
+     "paso": "HAZLO LEGAL",
+     "titulo": "PERMISO ESCRITO",
+     "sub": "antes de empezar",
+     "tip": "Con alcance, fechas y firma",
+     "voz": "Lo legal: permiso escrito, o tu propio laboratorio.",
+     "salida": [
+      [
+       "[OK] autorización firmada",
+       "v"
+      ],
+      [
+       "[OK] alcance definido",
+       "v"
+      ],
+      [
+       "[OK] laboratorio propio",
+       "v"
+      ]
+     ]
+    },
+    {
+     "tipo": "cta",
+     "texto": "Hacking ético y legal",
+     "precio": "US$17 · pago único · de por vida",
+     "voz": "Aprende a hacerlo bien. El curso completo cuesta diecisiete dólares, un solo pago. Comenta quiero y te paso el link."
     }
    ]
   }
